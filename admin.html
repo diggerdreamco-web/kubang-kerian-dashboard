@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1e23">
+<title>Admin · Daily report</title>
+<style>
+:root{--bg:#1b1e23;--card:#2a2e35;--card2:#33383f;--ink:#f1f3f5;--mute:#9aa3ad;--blue:#4ea4ee;--green:#3ccf6e;--yellow:#f5c542;--orange:#f08a3a;--red:#ef4b4b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.top{position:sticky;top:0;z-index:20;background:rgba(27,30,35,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
+.topin{max-width:760px;margin:0 auto;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px}
+.circ{width:48px;height:48px;border-radius:50%;background:var(--card);border:0;display:grid;place-items:center;cursor:pointer}
+.top h1{margin:0;text-align:center;font-size:22px;font-weight:500}
+.tabs{max-width:760px;margin:10px auto 0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;border-radius:999px;padding:9px 6px;font-weight:600;font-size:14px;cursor:pointer;color:#c9ced4}
+.tabs button[aria-selected="true"]{background:var(--blue);color:#0d1a26}
+.wrap{max-width:760px;margin:0 auto;padding:4px 16px 20px}
+.lab{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;margin:24px 2px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lab small{font-weight:500;text-transform:none;color:var(--mute);font-size:13px;letter-spacing:0}
+.card{background:var(--card);border-radius:22px;padding:16px}
+.hint{color:var(--mute);font-size:13px;margin:0 2px 10px}
+label.f{display:block;font-size:13px;color:var(--mute);margin:0 0 5px}
+.ei{width:100%;background:var(--bg);border:1px solid #3d434b;border-radius:12px;padding:10px 12px;min-width:0}
+textarea.ei{min-height:84px;resize:vertical;line-height:1.45}
+.ei:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stack>*+*{margin-top:14px}
+.qr{display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:center;padding:8px 0}
+.qr+.qr{border-top:1px solid rgba(255,255,255,.05)}
+.qr b{font-weight:500}
+.qr .ei{text-align:center}
+.tot{display:flex;justify-content:space-between;padding-top:12px;margin-top:6px;border-top:1px solid #3d434b;font-weight:600}
+.blk{padding:10px 0}.blk+.blk{border-top:1px solid rgba(255,255,255,.05)}
+.blk .h{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
+.blk .h span{color:var(--mute);font-size:13px;white-space:nowrap}
+.blk .r{display:grid;grid-template-columns:1fr 76px;gap:12px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.iss{display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:center;padding:9px 0}
+.iss+.iss{border-top:1px solid rgba(255,255,255,.05)}
+.iss b{font-weight:600;display:block}.iss span{color:#c9ced4;font-size:13px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.tog{position:relative;width:62px;height:36px;flex:none}
+.tog input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.tog i{position:absolute;inset:0;border-radius:999px;background:#3d434b;transition:.2s;pointer-events:none}
+.tog i:after{content:"";position:absolute;top:3px;left:3px;width:30px;height:30px;border-radius:50%;background:#fff;transition:.2s}
+.tog input:checked+i{background:var(--blue)}
+.tog input:checked+i:after{left:29px}
+.tog input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
+.er{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+.er+.er{border-top:1px solid rgba(255,255,255,.05)}
+.er .ei{flex:1 1 130px;width:auto}
+.btn{background:var(--card2);border:0;border-radius:999px;padding:10px 16px;font-weight:600;font-size:14px;cursor:pointer}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn.pri{background:var(--blue);color:#0d1a26}
+.btn.bad{background:transparent;border:1.5px solid var(--red);color:var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.dl{padding:10px 0}.dl+.dl{border-top:1px solid rgba(255,255,255,.05)}
+.dl .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dl p{margin:4px 0 0;color:#c9ced4;font-size:13px}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(32,35,41,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.06);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.savebar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.savebar .st{flex:1;color:var(--mute);font-size:13px}
+.savebar .st.dirty{color:var(--yellow)}
+.savebar .btn.pri{padding:12px 22px;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:13px;color:var(--mute);font-weight:500}
+td .ei{width:64px;text-align:center;padding:8px 4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="topin">
+    <a class="circ" href="construction-weekly-dashboard.html" aria-label="Back to dashboard"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+    <h1>Admin</h1>
+    <a class="circ" href="construction-weekly-dashboard.html" aria-label="View dashboard"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></a>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-t="daily" aria-selected="true">Daily</button>
+    <button role="tab" data-t="weekly" aria-selected="false">Weekly</button>
+    <button role="tab" data-t="backup" aria-selected="false">Backup</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="daily"></div>
+  <div id="weekly" hidden></div>
+  <div id="backup" hidden></div>
+</div>
+
+<div class="savebar"><div class="in"><span class="st" id="st">All changes saved</span><button class="btn pri" id="save">Save</button></div></div>
+
+<script src="data.js"></script>
+<script>
+let D=KK.load(),dirty=false;
+const $=id=>document.getElementById(id);
+function mk(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function setDirty(v){dirty=v;const s=$("st");s.textContent=v?"Unsaved changes":"All changes saved";s.classList.toggle("dirty",v)}
+function inp(val,type,set,opts,lab,w){let e;
+ if(opts){e=mk("select");opts.forEach(o=>{const p=mk("option",0,o);p.value=o;e.append(p)})}
+ else if(type==="area"){e=mk("textarea")}else{e=mk("input");e.type=type||"text";if(type==="number"){e.inputMode="numeric";e.min=0}}
+ e.value=val==null?"":val;e.className="ei";if(lab){e.setAttribute("aria-label",lab);e.placeholder=lab}if(w)e.style.flex="0 0 "+w;
+ e.addEventListener(opts?"change":"input",()=>{set(type==="number"?(parseFloat(e.value)||0):e.value);setDirty(true)});return e}
+function field(label,el){const w=mk("div"),l=mk("label","f",label);const id="f"+Math.random().toString(36).slice(2,8);el.id=id;l.htmlFor=id;w.append(l,el);return w}
+function sec(title,note){const l=mk("div","lab",title);if(note)l.append(mk("small",0,note));return l}
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const dayOf=s=>new Date(s+"T00:00:00").toLocaleDateString("en-US",{weekday:"short"});
+const nice=s=>new Date(s+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+
+/* ---------- DAILY ---------- */
+let cur=iso(new Date());
+function entry(date){let e=D.diary.find(x=>x.date===date);if(!e){e={date,work:"",probs:"",cond:"",rain:0,toolbox:true,nm:0,crew:0};D.diary.push(e)}return e}
+function daily(){
+ const box=$("daily");box.textContent="";
+ const top=mk("div","card stack");top.style.marginTop="16px";
+ const di=mk("input");di.type="date";di.className="ei";di.value=cur;di.onchange=()=>{if(di.value){cur=di.value;daily()}};
+ top.append(field("Report date",di));box.append(top);
+
+ const day=dayOf(cur);let idx=D.days.indexOf(day);
+ const e=D.diary.find(x=>x.date===cur)||{date:cur,work:"",probs:"",cond:"",rain:0,toolbox:true,nm:0,crew:0};
+ const commit=()=>{if(!D.diary.includes(e))D.diary.push(e)};
+
+ // crew
+ box.append(sec("Crew on site",day));
+ const cc=mk("div","card");
+ if(idx<0){
+  cc.append(mk("p","hint",`${day} is not one of the report days (${D.days.join(", ")}).`));
+  const add=mk("button","btn sm","Add "+day+" to this week");add.onclick=()=>{D.days.push(day);Object.keys(D.crew).forEach(t=>D.crew[t].push(0));setDirty(true);daily()};cc.append(add);
+ }else{
+  const tot=mk("div","tot");const tv=mk("span");tot.append(mk("span",0,"Total workers"),tv);
+  const upd=()=>{const n=Object.keys(D.crew).reduce((s,t)=>s+(+D.crew[t][idx]||0),0);tv.textContent=n;e.crew=n};
+  Object.keys(D.crew).forEach(t=>{const r=mk("div","qr");r.append(mk("b",0,t),inp(D.crew[t][idx],"number",v=>{D.crew[t][idx]=v;commit();upd()},0,t+" workers"));cc.append(r)});
+  upd();cc.append(tot);
+ }
+ box.append(cc);
+
+ // diary
+ box.append(sec("Site diary"));
+ const dc=mk("div","card stack");
+ dc.append(field("Work done today",inp(e.work,"area",v=>{e.work=v;commit()},0,"e.g. Tower A L15 rebar fixing, carpark roof formwork")));
+ dc.append(field("Problems or delays",inp(e.probs,"area",v=>{e.probs=v;commit()},0,"e.g. rain stopped pour 2–4 pm")));
+ const g=mk("div","g2");
+ g.append(field("Weather",inp(e.cond||"","text",v=>{e.cond=v;commit()},["","Dry","Showers","Heavy rain","Thunderstorm"])));
+ g.append(field("Rain (mm)",inp(e.rain,"number",v=>{e.rain=v;commit()})));
+ dc.append(g);box.append(dc);
+
+ // safety
+ box.append(sec("Safety today"));
+ const sc=mk("div","card");
+ const sw=mk("div","sw");const tg=mk("label","tog");const cb=mk("input");cb.type="checkbox";cb.checked=!!e.toolbox;cb.setAttribute("aria-label","Toolbox talk held");cb.onchange=()=>{e.toolbox=cb.checked;commit();setDirty(true)};tg.append(cb,mk("i"));
+ sw.append(mk("b",0,"Toolbox talk held"),tg);sc.append(sw);
+ const nr=mk("div","qr");nr.append(mk("b",0,"Near misses today"),inp(e.nm,"number",v=>{e.nm=v;commit()},0,"Near misses"));sc.append(nr);
+ box.append(sc);
+
+ // progress
+ box.append(sec("Progress by block","actual %"));
+ const pc=mk("div","card");
+ D.phases.forEach(p=>{const b=mk("div","blk"),h=mk("div","h");h.append(mk("b",0,p.n),mk("span",0,"plan "+p.p+"%"));
+  const r=mk("div","r"),rg=mk("input");rg.type="range";rg.min=0;rg.max=100;rg.value=p.a;rg.setAttribute("aria-label",p.n+" actual %");
+  const n=inp(p.a,"number",v=>{p.a=Math.min(100,v);rg.value=p.a},0,"%");rg.oninput=()=>{p.a=+rg.value;n.value=rg.value;setDirty(true)};
+  r.append(rg,n);b.append(h,r);pc.append(b)});
+ box.append(pc);
+
+ // issues
+ box.append(sec("Issues status"));
+ const ic=mk("div","card");
+ D.issues.forEach(i=>{const r=mk("div","iss"),t=mk("div");t.append(mk("b",0,i.id),mk("span",0,i.t));r.append(t,inp(i.s,0,v=>i.s=v,["open","pending","closed"],i.id+" status"));ic.append(r)});
+ if(!D.issues.length)ic.append(mk("p","hint","No issues. Add them in the Weekly tab."));
+ box.append(ic);
+
+ // past entries
+ const past=D.diary.filter(x=>x.date!==cur&&(x.work||x.probs)).sort((a,b)=>b.date.localeCompare(a.date));
+ if(past.length){box.append(sec("Earlier entries"));const lc=mk("div","card");
+  past.forEach(x=>{const r=mk("div","dl"),h=mk("div","h");h.append(mk("b",0,nice(x.date)));
+   const ed=mk("button","btn sm","Open");ed.onclick=()=>{cur=x.date;daily();scrollTo({top:0})};
+   const del=mk("button","btn sm","Delete");del.onclick=()=>{if(confirm("Delete the diary entry for "+nice(x.date)+"?")){D.diary.splice(D.diary.indexOf(x),1);setDirty(true);daily()}};
+   const bb=mk("div");bb.style.display="flex";bb.style.gap="6px";bb.append(ed,del);h.append(bb);r.append(h,mk("p",0,x.work||x.probs));lc.append(r)});
+  box.append(lc)}
+}
+
+/* ---------- WEEKLY ---------- */
+function list(title,arr,cols,blank,note){const wrap=mk("div");wrap.append(sec(title,note));const c=mk("div","card"),body=mk("div");c.append(body);
+ function draw(){body.textContent="";arr.forEach((r,i)=>{const row=mk("div","er");cols.forEach(k=>row.append(inp(r[k.k],k.t,v=>r[k.k]=v,k.o,k.l,k.w)));
+  const x=mk("button","btn sm","Remove");x.onclick=()=>{arr.splice(i,1);setDirty(true);draw()};row.append(x);body.append(row)})}
+ draw();const a=mk("button","btn sm","Add row");a.style.marginTop="8px";a.onclick=()=>{arr.push(JSON.parse(JSON.stringify(blank)));setDirty(true);draw()};c.append(a);wrap.append(c);return wrap}
+function weekly(){const box=$("weekly");box.textContent="";
+ box.append(sec("Project and week"));const m=mk("div","card stack");
+ [["name","Project name"],["period","Report period and scope"],["week","Week label"]].forEach(p=>m.append(field(p[1],inp(D.meta[p[0]],"text",v=>D.meta[p[0]]=v))));box.append(m);
+ box.append(list("Headline numbers",D.kpis,[{k:"l",l:"Label"},{k:"v",l:"Value",w:"110px"},{k:"s",l:"Note"},{k:"c",l:"Colour",o:["ok","warn","bad"],w:"90px"}],{l:"",v:"",s:"",c:"ok"},"first one is the big number"));
+ box.append(list("Blocks",D.phases,[{k:"n",l:"Block"},{k:"a",l:"Actual %",t:"number",w:"90px"},{k:"p",l:"Plan %",t:"number",w:"90px"}],{n:"",a:0,p:0}));
+ // crew table
+ box.append(sec("Crew by trade","whole week"));const cc=mk("div","card"),t=mk("table"),hr=mk("tr");
+ ["Trade"].concat(D.days).concat([""]).forEach(h=>hr.append(mk("th",0,h)));t.append(hr);
+ Object.keys(D.crew).forEach(k=>{const tr=mk("tr");tr.append(mk("td",0,k));D.crew[k].forEach((v,i)=>{const td=mk("td");td.append(inp(v,"number",x=>D.crew[k][i]=x,0,k+" "+D.days[i]));tr.append(td)});
+  const td=mk("td"),rm=mk("button","btn sm","Remove");rm.onclick=()=>{if(confirm("Remove trade "+k+"?")){delete D.crew[k];setDirty(true);weekly()}};td.append(rm);tr.append(td);t.append(tr)});
+ const s=mk("div","scroll");s.append(t);cc.append(s);
+ const ar=mk("div","er"),nt=mk("input");nt.className="ei";nt.placeholder="New trade name";nt.setAttribute("aria-label","New trade name");
+ const ab=mk("button","btn sm","Add trade");ab.onclick=()=>{const n=nt.value.trim();if(!n||D.crew[n])return;D.crew[n]=D.days.map(()=>0);setDirty(true);weekly()};ar.append(nt,ab);cc.append(ar);box.append(cc);
+ box.append(list("Issues, RFIs and change orders",D.issues,[{k:"id",l:"ID",w:"90px"},{k:"t",l:"Item"},{k:"o",l:"Owner",w:"130px"},{k:"d",l:"Due",w:"80px"},{k:"s",l:"Status",o:["open","pending","closed"],w:"100px"}],{id:"",t:"",o:"",d:"",s:"open"}));
+ box.append(list("Next week look-ahead",D.look,[{k:0,l:"Activity"},{k:1,l:"When",w:"110px"}],["",""]));
+ box.append(list("Safety (week totals)",D.safety,[{k:0,l:"Item"},{k:1,l:"Value",w:"110px"}],["",""]));
+ box.append(list("Weather forecast",D.wx,[{k:0,l:"Day",w:"80px"},{k:1,l:"High (29°)",w:"100px"},{k:2,l:"Condition"},{k:3,l:"Rain mm",t:"number",w:"90px"}],["","","",0]));
+}
+
+/* ---------- BACKUP ---------- */
+function backup(){const box=$("backup");box.textContent="";
+ box.append(sec("Start a new week"));const nw=mk("div","card");
+ nw.append(mk("p","hint","Sets every crew number to 0 and moves the week label up by one. Diary entries, blocks and issues stay. Save a backup first."));
+ const nb=mk("button","btn","Start new week");nb.onclick=()=>{if(!confirm("Start a new week? Crew numbers will be set to 0."))return;
+  Object.keys(D.crew).forEach(t=>D.crew[t]=D.days.map(()=>0));D.meta.week=D.meta.week.replace(/\d+/,n=>+n+1);setDirty(true);alert("Done. Check the week label and period in the Weekly tab, then Save.")};
+ nw.append(nb);box.append(nw);
+
+ box.append(sec("Backup and move to another device"));const bc=mk("div","card");
+ bc.append(mk("p","hint","Data is saved in this browser only. Download a backup file to keep it safe or to load it on another phone or computer."));
+ const bt=mk("div","btns"),ex=mk("button","btn pri","Download backup"),im=mk("button","btn","Load backup file"),fi=mk("input");fi.type="file";fi.accept=".json,application/json";fi.hidden=true;
+ ex.onclick=()=>{const b=new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),a=mk("a");a.href=URL.createObjectURL(b);a.download="kk-report-"+iso(new Date())+".json";document.body.append(a);a.click();a.remove()};
+ im.onclick=()=>fi.click();
+ fi.onchange=()=>{const f=fi.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.meta||!d.crew)throw 0;if(!confirm("Replace all data with this backup?"))return;KK.save(d);D=KK.load();setDirty(false);render();alert("Backup loaded and saved.")}catch(e){alert("That file is not a valid backup.")}})};
+ bt.append(ex,im,fi);bc.append(bt);box.append(bc);
+
+ box.append(sec("Reset"));const rc=mk("div","card");rc.append(mk("p","hint","Deletes everything saved in this browser and goes back to the sample data. This cannot be undone."));
+ const rb=mk("button","btn bad","Reset to sample data");rb.onclick=()=>{if(confirm("Delete all saved data and go back to the sample? This cannot be undone.")){KK.reset();D=KK.load();setDirty(false);render()}};rc.append(rb);box.append(rc);
+}
+
+function render(){daily();weekly();backup()}
+render();
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+ document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+ ["daily","weekly","backup"].forEach(t=>$(t).hidden=t!==b.dataset.t);
+ render();scrollTo({top:0})};
+$("save").onclick=()=>{D.diary=D.diary.filter(x=>x.work||x.probs||x.crew||x.rain||x.nm||x.cond);
+ try{KK.save(D);setDirty(false);$("st").textContent="Saved "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}catch(e){$("st").textContent="This browser blocked saving."}};
+addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+</script>
+</body>
+</html>
